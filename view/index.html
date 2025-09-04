@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulator BMI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+    
+    .card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+    
+    .bmi-meter {
+      width: 100%;
+      height: 20px;
+      background: linear-gradient(90deg, #3b82f6 0%, #10b981 50%, #ef4444 100%);
+      border-radius: 10px;
+      position: relative;
+      overflow: hidden;
+      margin: 20px 0;
+    }
+    
+    .bmi-indicator {
+      position: absolute;
+      top: -5px;
+      width: 10px;
+      height: 30px;
+      background: white;
+      border: 2px solid #1e40af;
+      border-radius: 3px;
+      transform: translateX(-50%);
+      transition: left 1s ease;
+    }
+    
+    .progress-ring {
+      transition: stroke-dashoffset 1s ease;
+    }
+    
+    .tooltip {
+      position: relative;
+      display: inline-block;
+      cursor: pointer;
+    }
+    
+    .tooltip .tooltip-text {
+      visibility: hidden;
+      width: 200px;
+      background-color: #1e293b;
+      color: white;
+      text-align: center;
+      border-radius: 6px;
+      padding: 5px;
+      position: absolute;
+      z-index: 1;
+      bottom: 125%;
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      font-size: 12px;
+    }
+    
+    .tooltip:hover .tooltip-text {
+      visibility: visible;
+      opacity: 1;
+    }
+    
+    .floating-label {
+      position: relative;
+      margin-bottom: 20px;
+    }
+    
+    .floating-input {
+      border: 0;
+      border-bottom: 2px solid #cbd5e1;
+      outline: none;
+      transition: border 0.3s ease;
+    }
+    
+    .floating-input:focus {
+      border-bottom: 2px solid #3b82f6;
+    }
+    
+    .floating-label {
+      position: absolute;
+      pointer-events: none;
+      left: 12px;
+      top: 10px;
+      transition: 0.2s ease all;
+      color: #64748b;
+    }
+    
+    .floating-input:focus ~ .floating-label,
+    .floating-input:not(:placeholder-shown) ~ .floating-label {
+      top: -20px;
+      left: 0;
+      font-size: 12px;
+      color: #3b82f6;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen py-8">
+
+  <!-- Container utama -->
+  <div class="container mx-auto px-4">
+    <div class="text-center mb-10">
+      <h1 class="text-4xl font-bold text-blue-600 mb-3">Kalkulator BMI</h1>
+      <p class="text-gray-600 max-w-2xl mx-auto">Body Mass Index (BMI) adalah indikator sederhana dari keseimbangan antara berat badan dan tinggi badan yang dapat membantu mengidentifikasi kategori berat badan yang mungkin berisiko untuk kesehatan</p>
+    </div>
+
+    <div class="flex flex-col lg:flex-row items-start justify-center gap-10">
+      
+      <!-- Card Form (kiri) -->
+      <div class="bg-white shadow-2xl rounded-2xl p-8 w-full max-w-md card">
+        <div class="flex items-center justify-center mb-6">
+          <div class="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+            <i class="fas fa-weight-scale text-blue-600 text-2xl"></i>
+          </div>
+          <h2 class="text-2xl font-bold text-blue-600">Hitung BMI Anda</h2>
+        </div>
+        
+        <div class="space-y-8">
+          <div class="relative">
+            <input type="number" id="tinggi" class="floating-input w-full p-3 border-0 border-b-2 focus:ring-0" placeholder=" ">
+            <label class="floating-label">Tinggi Badan (cm)</label>
+            <div class="absolute right-0 top-3 tooltip">
+              <i class="fas fa-question-circle text-gray-400"></i>
+              <span class="tooltip-text">Masukkan tinggi badan dalam sentimeter (cm)</span>
+            </div>
+          </div>
+
+          <div class="relative">
+            <input type="number" id="berat" class="floating-input w-full p-3 border-0 border-b-2 focus:ring-0" placeholder=" ">
+            <label class="floating-label">Berat Badan (kg)</label>
+            <div class="absolute right-0 top-3 tooltip">
+              <i class="fas fa-question-circle text-gray-400"></i>
+              <span class="tooltip-text">Masukkan berat badan dalam kilogram (kg)</span>
+            </div>
+          </div>
+
+          <button onclick="hitungBMI()" class="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white py-3 rounded-lg font-semibold transition-all duration-300 flex items-center justify-center shadow-md hover:shadow-lg">
+            <i class="fas fa-calculator mr-2"></i> Hitung BMI
+          </button>
+        </div>
+      </div>
+
+      <!-- Hasil + Visualisasi (kanan) -->
+      <div id="hasil" class="hidden bg-white shadow-2xl rounded-2xl p-8 w-full max-w-md card">
+        <h2 class="text-2xl font-bold text-center text-blue-600 mb-6">Hasil BMI Anda</h2>
+        
+        <div class="flex flex-col items-center">
+          <!-- Progress Circle -->
+          <div class="relative w-48 h-48 mb-6">
+            <svg class="w-full h-full" viewBox="0 0 120 120">
+              <circle class="text-gray-200" stroke-width="10" stroke="currentColor" fill="transparent" r="50" cx="60" cy="60" />
+              <circle class="progress-ring text-blue-600" stroke-width="10" stroke-linecap="round" stroke="currentColor" fill="transparent" r="50" cx="60" cy="60" 
+                stroke-dasharray="314" stroke-dashoffset="314" />
+              <text x="60" y="65" font-size="24" text-anchor="middle" fill="#3b82f6" font-weight="bold" id="bmi-circle">0.0</text>
+            </svg>
+          </div>
+          
+          <p class="text-xl font-medium mb-2">BMI Anda: <span id="bmi" class="font-bold text-2xl"></span></p>
+          <p id="kategori" class="text-lg font-semibold mb-4 px-4 py-2 rounded-full"></p>
+          
+          <!-- BMI Meter -->
+          <div class="w-full mt-6">
+            <div class="bmi-meter">
+              <div class="bmi-indicator" id="bmi-indicator" style="left: 0%;"></div>
+            </div>
+            <div class="flex justify-between text-xs text-gray-600 mt-1">
+              <span>Kurus</span>
+              <span>Normal</span>
+              <span>Overweight</span>
+              <span>Obesitas</span>
+            </div>
+          </div>
+          
+          <div id="detail-info" class="mt-8 text-left w-full hidden">
+            <h3 class="font-semibold text-gray-700 mb-3">Rekomendasi:</h3>
+            <p id="rekomendasi" class="text-sm text-gray-600"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Informasi BMI -->
+    <div class="mt-16 bg-white rounded-2xl shadow-xl p-8 max-w-4xl mx-auto card">
+      <h2 class="text-2xl font-bold text-blue-600 mb-6 text-center">Apa itu BMI?</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-blue-50 p-5 rounded-xl">
+          <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+            <i class="fas fa-info-circle text-blue-600 text-xl"></i>
+          </div>
+          <h3 class="font-semibold text-blue-800 mb-2">Definisi BMI</h3>
+          <p class="text-sm text-gray-600">Body Mass Index (BMI) adalah ukuran yang digunakan untuk mengategorikan berat badan seseorang dalam hubungannya dengan tinggi badannya.</p>
+        </div>
+        
+        <div class="bg-green-50 p-5 rounded-xl">
+          <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+            <i class="fas fa-heart text-green-600 text-xl"></i>
+          </div>
+          <h3 class="font-semibold text-green-800 mb-2">Manfaat</h3>
+          <p class="text-sm text-gray-600">BMI membantu mengidentifikasi risiko kesehatan yang terkait dengan berat badan, seperti diabetes, tekanan darah tinggi, dan penyakit jantung.</p>
+        </div>
+        
+        <div class="bg-amber-50 p-5 rounded-xl">
+          <div class="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center mb-4">
+            <i class="fas fa-balance-scale text-amber-600 text-xl"></i>
+          </div>
+          <h3 class="font-semibold text-amber-800 mb-2">Keterbatasan</h3>
+          <p class="text-sm text-gray-600">BMI tidak memperhitungkan persentase lemak tubuh atau distribusi lemak, sehingga mungkin tidak akurat untuk atlet atau orang tua.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function hitungBMI() {
+      let tinggi = document.getElementById("tinggi").value;
+      let berat = document.getElementById("berat").value;
+
+      if (!tinggi || !berat) {
+        alert("Masukkan tinggi dan berat badan terlebih dahulu!");
+        return;
+      }
+
+      tinggi = tinggi / 100;
+      let bmi = (berat / (tinggi * tinggi)).toFixed(1);
+
+      let kategori = "";
+      let kategoriClass = "";
+      let rekomendasi = "";
+      let indicatorPosition = 0;
+
+      if (bmi < 18.5) {
+        kategori = "Kurus (Underweight)";
+        kategoriClass = "bg-yellow-100 text-yellow-800";
+        rekomendasi = "Anda berada dalam kategori underweight. Disarankan untuk menambah berat badan melalui diet sehat dan olahraga yang tepat. Konsultasikan dengan ahli gizi untuk rencana makan yang sesuai.";
+        indicatorPosition = (bmi / 18.5) * 25;
+      } else if (bmi >= 18.5 && bmi < 24.9) {
+        kategori = "Normal / Ideal";
+        kategoriClass = "bg-green-100 text-green-800";
+        rekomendasi = "Selamat! Berat badan Anda ideal. Pertahankan dengan pola makan sehat dan olahraga teratur untuk menjaga kesehatan optimal.";
+        indicatorPosition = 25 + ((bmi - 18.5) / (24.9 - 18.5)) * 25;
+      } else if (bmi >= 25 && bmi < 29.9) {
+        kategori = "Berat badan berlebih (Overweight)";
+        kategoriClass = "bg-orange-100 text-orange-800";
+        rekomendasi = "Anda berada dalam kategori overweight. Disarankan untuk menurunkan berat badan melalui diet seimbang dan olahraga. Konsultasi dengan dokter atau ahli gizi mungkin diperlukan.";
+        indicatorPosition = 50 + ((bmi - 25) / (29.9 - 25)) * 25;
+      } else {
+        kategori = "Obesitas";
+        kategoriClass = "bg-red-100 text-red-800";
+        rekomendasi = "Anda berada dalam kategori obesitas. Sangat disarankan untuk berkonsultasi dengan dokter atau ahli gizi untuk program penurunan berat badan yang sehat dan aman.";
+        indicatorPosition = 75 + ((Math.min(bmi, 40) - 30) / (40 - 30)) * 25;
+        if (indicatorPosition > 100) indicatorPosition = 100;
+      }
+
+      // Update tampilan hasil
+      document.getElementById("bmi").innerText = bmi;
+      document.getElementById("bmi-circle").textContent = bmi;
+      document.getElementById("kategori").innerText = kategori;
+      document.getElementById("kategori").className = `text-lg font-semibold mb-4 px-4 py-2 rounded-full ${kategoriClass}`;
+      document.getElementById("rekomendasi").innerText = rekomendasi;
+      document.getElementById("detail-info").classList.remove("hidden");
+      
+      // Tampilkan card hasil
+      document.getElementById("hasil").classList.remove("hidden");
+      
+      // Update indikator meter
+      document.getElementById("bmi-indicator").style.left = `${indicatorPosition}%`;
+      
+      // Update progress ring
+      const radius = 50;
+      const circumference = 2 * Math.PI * radius;
+      const offset = circumference - (bmi / 40) * circumference;
+      document.querySelector('.progress-ring').style.strokeDashoffset = offset;
+      document.querySelector('.progress-ring').style.strokeDasharray = circumference;
+      
+      // Warna progress ring berdasarkan kategori
+      if (bmi < 18.5) {
+        document.querySelector('.progress-ring').classList.add('text-yellow-400');
+        document.querySelector('.progress-ring').classList.remove('text-green-500', 'text-orange-500', 'text-red-500');
+      } else if (bmi >= 18.5 && bmi < 24.9) {
+        document.querySelector('.progress-ring').classList.add('text-green-500');
+        document.querySelector('.progress-ring').classList.remove('text-yellow-400', 'text-orange-500', 'text-red-500');
+      } else if (bmi >= 25 && bmi < 29.9) {
+        document.querySelector('.progress-ring').classList.add('text-orange-500');
+        document.querySelector('.progress-ring').classList.remove('text-yellow-400', 'text-green-500', 'text-red-500');
+      } else {
+        document.querySelector('.progress-ring').classList.add('text-red-500');
+        document.querySelector('.progress-ring').classList.remove('text-yellow-400', 'text-green-500', 'text-orange-500');
+      }
+    }
+
+    // Inisialisasi progress ring
+    document.addEventListener('DOMContentLoaded', function() {
+      const radius = 50;
+      const circumference = 2 * Math.PI * radius;
+      document.querySelector('.progress-ring').style.strokeDasharray = circumference;
+      document.querySelector('.progress-ring').style.strokeDashoffset = circumference;
+    });
+  </script>
+
+</body>
+</html>
